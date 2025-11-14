@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - VibeNotes{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+	<div class="profile-card">
+		<h1 class="profile-title">Edit Your Profile</h1>
+		
+		<form method="POST" action="{{ url_for('profile') }}" enctype="multipart/form-data" class="profile-form">
+			<div class="profile-avatar-section">
+				<div class="avatar-preview">
+					{% if user.get_avatar_url() %}
+						<img src="{{ user.get_avatar_url() }}" alt="{{ user.username }}'s avatar" class="avatar-large">
+					{% else %}
+						<div class="avatar-placeholder avatar-large">
+							<span>{{ user.username[0].upper() }}</span>
+						</div>
+					{% endif %}
+				</div>
+				<div class="avatar-upload">
+					<label for="avatar" class="form-label">Avatar</label>
+					<input 
+						type="file" 
+						id="avatar" 
+						name="avatar" 
+						class="form-input-file" 
+						accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
+					>
+					<small class="form-help">PNG, JPG, JPEG, GIF, or WEBP (max 5MB). Will be resized to 200x200px.</small>
+				</div>
+			</div>
+			
+			<div class="form-group">
+				<label for="username" class="form-label">Username</label>
+				<input 
+					type="text" 
+					id="username" 
+					name="username" 
+					class="form-input" 
+					value="{{ user.username }}" 
+					disabled
+				>
+				<small class="form-help">Username cannot be changed</small>
+			</div>
+			
+			<div class="form-group">
+				<label for="description" class="form-label">Description</label>
+				<textarea 
+					id="description" 
+					name="description" 
+					class="form-textarea" 
+					rows="4" 
+					maxlength="500"
+					placeholder="Tell us about yourself..."
+				>{{ user.description or '' }}</textarea>
+				<small class="form-help">Maximum 500 characters</small>
+			</div>
+			
+			<button type="submit" class="btn btn-primary">Update Profile</button>
+		</form>
+		
+		{% if public_notes %}
+			<div class="profile-public-notes">
+				<h2 class="public-notes-title">My Public Notes ({{ public_notes|length }})</h2>
+				<div class="public-notes-list">
+					{% for note in public_notes %}
+						<div class="public-note-item">
+							<a href="{{ url_for('note_detail', note_id=note.id) }}" class="public-note-link">
+								<h3 class="public-note-title">{{ note.title }}</h3>
+								<p class="public-note-preview">
+									{% if note.content|length > 100 %}
+										{{ note.content[:100] }}...
+									{% else %}
+										{{ note.content }}
+									{% endif %}
+								</p>
+								<span class="public-note-date">
+									{% if note.updated_at != note.created_at %}
+										Updated {{ note.updated_at.strftime('%B %d, %Y') }}
+									{% else %}
+										Created {{ note.created_at.strftime('%B %d, %Y') }}
+									{% endif %}
+								</span>
+							</a>
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+		{% else %}
+			<div class="profile-public-notes">
+				<h2 class="public-notes-title">My Public Notes</h2>
+				<p class="no-public-notes">You don't have any public notes yet. Mark notes as public when creating or editing them to share them with other users.</p>
+			</div>
+		{% endif %}
+	</div>
+</div>
+{% endblock %}
+

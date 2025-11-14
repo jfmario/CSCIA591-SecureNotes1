@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Users - VibeNotes{% endblock %}
+
+{% block content %}
+<div class="users-container">
+	<div class="users-header">
+		<h1 class="users-title">All Users</h1>
+		<p class="users-subtitle">Discover the VibeNotes community</p>
+	</div>
+	
+	<div class="users-grid">
+		{% for user in users %}
+			<a href="{{ url_for('user_profile', user_id=user.id) }}" class="user-card-link">
+				<div class="user-card">
+					<div class="user-avatar">
+						{% if user.get_avatar_url() %}
+							<img src="{{ user.get_avatar_url() }}" alt="{{ user.username }}'s avatar" class="avatar-medium">
+						{% else %}
+							<div class="avatar-placeholder avatar-medium">
+								<span>{{ user.username[0].upper() }}</span>
+							</div>
+						{% endif %}
+					</div>
+					<div class="user-info">
+						<h2 class="user-name">{{ user.username }}</h2>
+						{% if user.description %}
+							<p class="user-description">{{ user.description }}</p>
+						{% else %}
+							<p class="user-description user-description-empty">No description yet</p>
+						{% endif %}
+						<p class="user-meta">Member since {{ user.created_at.strftime('%B %Y') }}</p>
+					</div>
+				</div>
+			</a>
+		{% endfor %}
+	</div>
+	
+	{% if not users %}
+		<div class="empty-state">
+			<p>No users found.</p>
+		</div>
+	{% endif %}
+</div>
+{% endblock %}
+

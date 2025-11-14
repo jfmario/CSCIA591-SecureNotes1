@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ note.title }} - VibeNotes{% endblock %}
+
+{% block content %}
+<div class="note-detail-container">
+	<div class="note-detail-card">
+		<div class="note-detail-header">
+			<h1 class="note-detail-title">{{ note.title }}</h1>
+			<div class="note-detail-meta">
+				{% if not is_owner %}
+					<div class="note-author">
+						<span class="author-label">By:</span>
+						<a href="{{ url_for('user_profile', user_id=note.user_id) }}" class="author-link">{{ note.user.username }}</a>
+					</div>
+				{% endif %}
+				{% if note.is_public %}
+					<span class="public-badge">Public</span>
+				{% endif %}
+				<span class="note-date">
+					{% if note.updated_at != note.created_at %}
+						Created {{ note.created_at.strftime('%B %d, %Y at %I:%M %p') }} • 
+						Last updated {{ note.updated_at.strftime('%B %d, %Y at %I:%M %p') }}
+					{% else %}
+						Created {{ note.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+					{% endif %}
+				</span>
+			</div>
+		</div>
+		
+		<div class="note-detail-content">
+			{{ note.content }}
+		</div>
+		
+		{% if note.files %}
+			<div class="note-attachments">
+				<h2 class="attachments-title">Attachments ({{ note.files|length }})</h2>
+				<div class="attachments-list">
+					{% for file in note.files %}
+						<div class="attachment-item">
+							<span class="attachment-icon">📎</span>
+							<div class="attachment-info">
+								<a href="{{ file.get_file_url() }}" class="attachment-link" download>
+									{{ file.original_filename }}
+								</a>
+								<span class="attachment-meta">
+									{% if file.file_size < 1024 %}
+										{{ file.file_size }} B
+									{% elif file.file_size < 1048576 %}
+										{{ (file.file_size / 1024) | round(1) }} KB
+									{% else %}
+										{{ (file.file_size / 1048576) | round(1) }} MB
+									{% endif %}
+									{% if file.mime_type %}
+										• {{ file.mime_type }}
+									{% endif %}
+								</span>
+							</div>
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+		{% endif %}
+		
+		<div class="note-detail-actions">
+			{% if is_owner %}
+				<a href="{{ url_for('note_edit', note_id=note.id) }}" class="btn btn-primary">Edit Note</a>
+				<form method="POST" action="{{ url_for('note_delete', note_id=note.id) }}" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this note? This action cannot be undone.');">
+					<button type="submit" class="btn btn-danger">Delete Note</button>
+				</form>
+				<a href="{{ url_for('notes_list') }}" class="btn btn-secondary">Back to Notes</a>
+			{% else %}
+				<a href="{{ url_for('user_profile', user_id=note.user_id) }}" class="btn btn-secondary">View {{ note.user.username }}'s Profile</a>
+				<a href="{{ url_for('notes_list') }}" class="btn btn-secondary">Back to My Notes</a>
+			{% endif %}
+		</div>
+	</div>
+</div>
+{% endblock %}
+

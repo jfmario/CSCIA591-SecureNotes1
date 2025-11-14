@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - VibeNotes{% endblock %}
+
+{% block content %}
+<div class="note-form-container">
+	<div class="note-form-card">
+		<h1 class="note-form-title">{{ title }}</h1>
+		
+		<form method="POST" action="{% if note %}{{ url_for('note_edit', note_id=note.id) }}{% else %}{{ url_for('note_create') }}{% endif %}" class="note-form" enctype="multipart/form-data">
+			<div class="form-group">
+				<label for="title" class="form-label">Title</label>
+				<input 
+					type="text" 
+					id="title" 
+					name="title" 
+					class="form-input" 
+					required 
+					autofocus
+					maxlength="200"
+					placeholder="Enter note title..."
+					value="{% if note %}{{ note.title }}{% endif %}"
+				>
+				<small class="form-help">Maximum 200 characters</small>
+			</div>
+			
+			<div class="form-group">
+				<label for="content" class="form-label">Content</label>
+				<textarea 
+					id="content" 
+					name="content" 
+					class="form-textarea note-content-textarea" 
+					rows="15" 
+					required
+					maxlength="10000"
+					placeholder="Write your note here..."
+				>{% if note %}{{ note.content }}{% endif %}</textarea>
+				<small class="form-help">Maximum 10,000 characters</small>
+			</div>
+			
+			<div class="form-group">
+				<label for="files" class="form-label">Attach Files (Optional)</label>
+				<input 
+					type="file" 
+					id="files" 
+					name="files" 
+					class="form-input-file" 
+					multiple
+					accept=".pdf,.doc,.docx,.txt,.rtf,.odt,.png,.jpg,.jpeg,.gif,.webp,.svg,.bmp,.zip,.rar,.7z,.tar,.gz,.xls,.xlsx,.csv,.ods,.py,.js,.html,.css,.json,.xml,.md,.mp3,.mp4,.wav,.avi,.mov"
+				>
+				<small class="form-help">You can select multiple files. Maximum 50MB per file. Allowed types: PDF, DOC, DOCX, TXT, images, archives, spreadsheets, code files, and media files.</small>
+			</div>
+			
+			{% if note and note.files %}
+				<div class="form-group">
+					<label class="form-label">Current Attachments</label>
+					<div class="existing-files">
+						{% for file in note.files %}
+							<div class="existing-file-item">
+								<span class="file-icon">📎</span>
+								<span class="file-name">{{ file.original_filename }}</span>
+								<span class="file-size">({{ (file.file_size / 1024) | round(1) }} KB)</span>
+							</div>
+						{% endfor %}
+					</div>
+					<small class="form-help">New files will be added to existing attachments.</small>
+				</div>
+			{% endif %}
+			
+			<div class="form-group">
+				<label class="form-checkbox-label">
+					<input 
+						type="checkbox" 
+						id="is_public" 
+						name="is_public" 
+						class="form-checkbox"
+						{% if note and note.is_public %}checked{% endif %}
+					>
+					<span class="checkbox-label-text">Make this note public</span>
+				</label>
+				<small class="form-help">Public notes will be visible to all logged-in users on your profile page.</small>
+			</div>
+			
+			<div class="form-actions">
+				<button type="submit" class="btn btn-primary">{% if note %}Update Note{% else %}Create Note{% endif %}</button>
+				{% if note %}
+					<a href="{{ url_for('note_detail', note_id=note.id) }}" class="btn btn-secondary">Cancel</a>
+				{% else %}
+					<a href="{{ url_for('notes_list') }}" class="btn btn-secondary">Cancel</a>
+				{% endif %}
+			</div>
+		</form>
+	</div>
+</div>
+{% endblock %}
+

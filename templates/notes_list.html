@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}My Notes - VibeNotes{% endblock %}
+
+{% block content %}
+<div class="notes-container">
+	<div class="notes-header">
+		<h1 class="notes-title">My Notes</h1>
+		<a href="{{ url_for('note_create') }}" class="btn btn-primary">Create New Note</a>
+	</div>
+	
+	{% if notes %}
+		<div class="notes-grid">
+			{% for note in notes %}
+				<div class="note-card">
+					<a href="{{ url_for('note_detail', note_id=note.id) }}" class="note-link">
+						<h2 class="note-card-title">{{ note.title }}</h2>
+						<p class="note-card-preview">
+							{% if note.content|length > 150 %}
+								{{ note.content[:150] }}...
+							{% else %}
+								{{ note.content }}
+							{% endif %}
+						</p>
+						<div class="note-card-meta">
+							<span class="note-date">
+								{% if note.updated_at != note.created_at %}
+									Updated {{ note.updated_at.strftime('%B %d, %Y at %I:%M %p') }}
+								{% else %}
+									Created {{ note.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+								{% endif %}
+							</span>
+						</div>
+					</a>
+				</div>
+			{% endfor %}
+		</div>
+	{% else %}
+		<div class="empty-state">
+			<p class="empty-state-text">You don't have any notes yet.</p>
+			<a href="{{ url_for('note_create') }}" class="btn btn-primary">Create Your First Note</a>
+		</div>
+	{% endif %}
+</div>
+{% endblock %}
+

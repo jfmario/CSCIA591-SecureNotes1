@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Login - VibeNotes{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+	<div class="auth-card">
+		<h1 class="auth-title">Login to VibeNotes</h1>
+		<form method="POST" action="{{ url_for('login') }}" class="auth-form">
+			<div class="form-group">
+				<label for="username" class="form-label">Username</label>
+				<input 
+					type="text" 
+					id="username" 
+					name="username" 
+					class="form-input" 
+					required 
+					autofocus
+					autocomplete="username"
+				>
+			</div>
+			
+			<div class="form-group">
+				<label for="password" class="form-label">Password</label>
+				<input 
+					type="password" 
+					id="password" 
+					name="password" 
+					class="form-input" 
+					required
+					autocomplete="current-password"
+				>
+			</div>
+			
+			<button type="submit" class="btn btn-primary btn-block">Login</button>
+		</form>
+		
+		<div class="auth-footer">
+			<p>Don't have an account? <a href="{{ url_for('register') }}" class="auth-link">Register here</a></p>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
